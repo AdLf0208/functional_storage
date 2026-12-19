@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "IDI",
+    "IBI"
+  ],
+  "key": {
+    "B": "minecraft:water_bucket",
+    "D": "minecraft:bucket",
+    "I": "minecraft:stone"
+  },
+  "result": {
+    "id": "functionalstorage:water_generator_upgrade",
+    "count": 1
+  }
+}

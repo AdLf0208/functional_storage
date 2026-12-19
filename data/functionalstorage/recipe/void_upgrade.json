@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IDI",
+    "III"
+  ],
+  "key": {
+    "D": "#functionalstorage:drawer",
+    "I": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "functionalstorage:void_upgrade",
+    "count": 1
+  }
+}

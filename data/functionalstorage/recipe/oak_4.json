@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PPP",
+    "CPC"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "functionalstorage:oak_4",
+    "count": 4
+  }
+}

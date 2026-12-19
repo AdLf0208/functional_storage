@@ -127,6 +127,340 @@ def main():
                 f"(planks {held.get(planks, 0)}, chest {held.get('minecraft:chest', 0)})"
             )
 
+    # The storage-upgrade recipes (0.2.6): copper IBI/CDC/IBI around any drawer
+    # (the `functionalstorage:drawer` tag), gold IBI/CDC/BIB around the copper
+    # upgrade, diamond IBI/CDC/IBI around the gold upgrade. The netherite
+    # smithing recipe is crafted in the smithing table by `tools/e2e.sh`.
+    upgrade_cases = [
+        (
+            "copper",
+            [
+                ("minecraft:copper_ingot", 4),
+                ("minecraft:copper_block", 2),
+                ("minecraft:chest", 2),
+                ("functionalstorage:oak_1", 1),
+            ],
+            {
+                "minecraft:copper_ingot": [100, 102, 106, 108],
+                "minecraft:copper_block": [101, 107],
+                "minecraft:chest": [103, 105],
+                "functionalstorage:oak_1": [104],
+            },
+            "functionalstorage:copper_upgrade",
+        ),
+        (
+            "gold",
+            [
+                ("minecraft:gold_ingot", 3),
+                ("minecraft:gold_block", 3),
+                ("minecraft:chest", 2),
+                ("functionalstorage:copper_upgrade", 1),
+            ],
+            {
+                "minecraft:gold_ingot": [100, 102, 107],
+                "minecraft:gold_block": [101, 106, 108],
+                "minecraft:chest": [103, 105],
+                "functionalstorage:copper_upgrade": [104],
+            },
+            "functionalstorage:gold_upgrade",
+        ),
+        (
+            "diamond",
+            [
+                ("minecraft:diamond", 4),
+                ("minecraft:diamond_block", 2),
+                ("minecraft:chest", 2),
+                ("functionalstorage:gold_upgrade", 1),
+            ],
+            {
+                "minecraft:diamond": [100, 102, 106, 108],
+                "minecraft:diamond_block": [101, 107],
+                "minecraft:chest": [103, 105],
+                "functionalstorage:gold_upgrade": [104],
+            },
+            "functionalstorage:diamond_upgrade",
+        ),
+        (
+            "redstone",
+            [
+                ("minecraft:redstone", 4),
+                ("minecraft:redstone_block", 2),
+                ("minecraft:comparator", 2),
+                ("functionalstorage:oak_1", 1),
+            ],
+            {
+                "minecraft:redstone": [100, 102, 106, 108],
+                "minecraft:redstone_block": [101, 107],
+                "minecraft:comparator": [103, 105],
+                "functionalstorage:oak_1": [104],
+            },
+            "functionalstorage:redstone_upgrade",
+        ),
+        (
+            "void",
+            [
+                ("minecraft:obsidian", 8),
+                ("functionalstorage:oak_1", 1),
+            ],
+            {
+                "minecraft:obsidian": RING,
+                "functionalstorage:oak_1": [104],
+            },
+            "functionalstorage:void_upgrade",
+        ),
+        (
+            "puller",
+            [
+                ("minecraft:stone", 6),
+                ("minecraft:hopper", 1),
+                ("minecraft:redstone", 1),
+                ("functionalstorage:oak_1", 1),
+            ],
+            {
+                "minecraft:stone": [100, 102, 103, 105, 106, 108],
+                "minecraft:hopper": [101],
+                "minecraft:redstone": [107],
+                "functionalstorage:oak_1": [104],
+            },
+            "functionalstorage:puller_upgrade",
+        ),
+        (
+            "pusher",
+            [
+                ("minecraft:stone", 6),
+                ("minecraft:redstone", 1),
+                ("minecraft:hopper", 1),
+                ("functionalstorage:oak_1", 1),
+            ],
+            {
+                "minecraft:stone": [100, 102, 103, 105, 106, 108],
+                "minecraft:redstone": [101],
+                "minecraft:hopper": [107],
+                "functionalstorage:oak_1": [104],
+            },
+            "functionalstorage:pusher_upgrade",
+        ),
+        (
+            "collector",
+            [
+                ("minecraft:stone", 4),
+                ("minecraft:hopper", 2),
+                ("minecraft:redstone", 2),
+                ("functionalstorage:oak_1", 1),
+            ],
+            {
+                "minecraft:stone": [100, 102, 106, 108],
+                "minecraft:hopper": [101, 107],
+                "minecraft:redstone": [103, 105],
+                "functionalstorage:oak_1": [104],
+            },
+            "functionalstorage:collector_upgrade",
+        ),
+        (
+            "water generator",
+            [
+                ("minecraft:stone", 6),
+                ("minecraft:water_bucket", 2),
+                ("minecraft:bucket", 1),
+            ],
+            {
+                "minecraft:stone": [100, 102, 103, 105, 106, 108],
+                "minecraft:water_bucket": [101, 107],
+                "minecraft:bucket": [104],
+            },
+            "functionalstorage:water_generator_upgrade",
+        ),
+        (
+            "dripping",
+            [
+                ("minecraft:stone", 6),
+                ("minecraft:pointed_dripstone", 1),
+                ("minecraft:cauldron", 1),
+                ("minecraft:lava_bucket", 1),
+            ],
+            {
+                "minecraft:stone": [100, 102, 103, 105, 106, 108],
+                "minecraft:pointed_dripstone": [101],
+                "minecraft:cauldron": [104],
+                "minecraft:lava_bucket": [107],
+            },
+            "functionalstorage:dripping_upgrade",
+        ),
+        (
+            "storage controller",
+            [
+                ("minecraft:stone", 4),
+                ("minecraft:quartz_block", 2),
+                ("minecraft:comparator", 1),
+                ("functionalstorage:oak_1", 2),
+            ],
+            {
+                "minecraft:stone": [100, 102, 106, 108],
+                "minecraft:quartz_block": [101, 107],
+                "minecraft:comparator": [104],
+                "functionalstorage:oak_1": [103, 105],
+            },
+            "functionalstorage:storage_controller",
+        ),
+        (
+            "linking tool",
+            [
+                ("minecraft:paper", 5),
+                ("minecraft:gold_ingot", 2),
+                ("functionalstorage:oak_1", 1),
+                ("minecraft:diamond", 1),
+            ],
+            {
+                "minecraft:paper": [100, 101, 103, 106, 108],
+                "minecraft:gold_ingot": [102, 105],
+                "functionalstorage:oak_1": [104],
+                "minecraft:diamond": [107],
+            },
+            "functionalstorage:linking_tool",
+        ),
+    ]
+    for name, ingredients, cells, result_item in upgrade_cases:
+        setup(ingredients)
+        for item, targets in cells.items():
+            # One right-click per cell: an unstackable ingredient (a bucket)
+            # sits in its own inventory slot, so it is re-found for each cell.
+            for target in targets:
+                place(item, [str(target)])
+        got = result()
+        print(f"{name} upgrade ->", json.dumps(got))
+        if not got:
+            print("  grid:", json.dumps([s for s in slots() if 100 <= s["slot"] <= 108]))
+            print("  recipe give:", json.dumps(run("command", f"recipe give @s {result_item}")))
+        if not got or got.get("item") != result_item or got.get("count") != 1:
+            failures.append(f"{name}: expected 1 {result_item}, got {got}")
+            continue
+        take_result()
+        held = counts()
+        if held.get(result_item, 0) != 1:
+            failures.append(
+                f"{name}: the crafted upgrade reached the inventory as {held.get(result_item, 0)}, not 1"
+            )
+        for item, _count in ingredients:
+            if held.get(item, 0) != 0:
+                failures.append(f"{name}: {item} was not consumed ({held.get(item, 0)} left)")
+
+    # One 1x2 recipe (0.2.8): PCP/PPP/PCP - seven planks and two chests craft two drawers.
+    setup([("minecraft:oak_planks", 7), ("minecraft:chest", 2)])
+    place("minecraft:oak_planks", [str(s) for s in (100, 102, 103, 104, 105, 106, 108)])
+    place("minecraft:chest", ["101", "107"])
+    got = result()
+    print("oak_2:", json.dumps(got))
+    if not got or got.get("item") != "functionalstorage:oak_2" or got.get("count") != 2:
+        failures.append(f"oak_2: expected 2 functionalstorage:oak_2, got {got}")
+    else:
+        take_result()
+        held = counts()
+        if held.get("functionalstorage:oak_2", 0) != 2:
+            failures.append(f"oak_2: inventory holds {held.get('functionalstorage:oak_2', 0)}, not 2")
+        if held.get("minecraft:oak_planks", 0) != 0 or held.get("minecraft:chest", 0) != 0:
+            failures.append("oak_2: the ingredients were not consumed")
+
+    # One 2x2 recipe (0.2.9): CPC/PPP/CPC — five planks and four chests craft four drawers.
+    setup([("minecraft:oak_planks", 5), ("minecraft:chest", 4)])
+    place("minecraft:oak_planks", [str(s) for s in (101, 103, 104, 105, 107)])
+    place("minecraft:chest", ["100", "102", "106", "108"])
+    got = result()
+    print("oak_4:", json.dumps(got))
+    if not got or got.get("item") != "functionalstorage:oak_4" or got.get("count") != 4:
+        failures.append(f"oak_4: expected 4 functionalstorage:oak_4, got {got}")
+    else:
+        take_result()
+        held = counts()
+        if held.get("functionalstorage:oak_4", 0) != 4:
+            failures.append(f"oak_4: inventory holds {held.get('functionalstorage:oak_4', 0)}, not 4")
+        if held.get("minecraft:oak_planks", 0) != 0 or held.get("minecraft:chest", 0) != 0:
+            failures.append("oak_4: the ingredients were not consumed")
+
+    # The compacting drawer (0.2.10): SSS/PDP/SIS - five stone, two pistons, one drawer
+    # (the `functionalstorage:drawer` tag) and one iron ingot.
+    setup(
+        [
+            ("minecraft:stone", 5),
+            ("minecraft:piston", 2),
+            ("functionalstorage:oak_1", 1),
+            ("minecraft:iron_ingot", 1),
+        ]
+    )
+    place("minecraft:stone", ["100", "101", "102", "106", "108"])
+    place("minecraft:piston", ["103", "105"])
+    place("functionalstorage:oak_1", ["104"])
+    place("minecraft:iron_ingot", ["107"])
+    got = result()
+    print("compacting_drawer:", json.dumps(got))
+    if not got or got.get("item") != "functionalstorage:compacting_drawer" or got.get("count") != 1:
+        failures.append(f"compacting_drawer: expected 1 functionalstorage:compacting_drawer, got {got}")
+    else:
+        take_result()
+        held = counts()
+        if held.get("functionalstorage:compacting_drawer", 0) != 1:
+            failures.append(
+                f"compacting_drawer: inventory holds {held.get('functionalstorage:compacting_drawer', 0)}, not 1"
+            )
+        for item in ("minecraft:stone", "minecraft:piston", "functionalstorage:oak_1", "minecraft:iron_ingot"):
+            if held.get(item, 0) != 0:
+                failures.append(f"compacting_drawer: {item} was not consumed ({held.get(item, 0)} left)")
+
+    # The simple compacting drawer (0.2.11): the same SSS/SDP/SIS shape, one drawer out.
+    setup(
+        [
+            ("minecraft:stone", 6),
+            ("minecraft:piston", 1),
+            ("functionalstorage:oak_1", 1),
+            ("minecraft:iron_ingot", 1),
+        ]
+    )
+    place("minecraft:stone", ["100", "101", "102", "103", "106", "108"])
+    place("minecraft:piston", ["105"])
+    place("functionalstorage:oak_1", ["104"])
+    place("minecraft:iron_ingot", ["107"])
+    got = result()
+    print("simple_compacting_drawer:", json.dumps(got))
+    if not got or got.get("item") != "functionalstorage:simple_compacting_drawer" or got.get("count") != 1:
+        failures.append(f"simple_compacting_drawer: expected 1 functionalstorage:simple_compacting_drawer, got {got}")
+    else:
+        take_result()
+        held = counts()
+        if held.get("functionalstorage:simple_compacting_drawer", 0) != 1:
+            failures.append(
+                f"simple_compacting_drawer: inventory holds {held.get('functionalstorage:simple_compacting_drawer', 0)}, not 1"
+            )
+        for item in ("minecraft:stone", "minecraft:piston", "functionalstorage:oak_1", "minecraft:iron_ingot"):
+            if held.get(item, 0) != 0:
+                failures.append(f"simple_compacting_drawer: {item} was not consumed ({held.get(item, 0)} left)")
+
+    # The fluid drawers (0.2.18, and the 0.2.16 fluid_1 recipe now crafted too):
+    # planks around buckets - fluid_1 PPP/PCP/PPP x1, fluid_2 PCP/PPP/PCP x2,
+    # fluid_4 CPC/PPP/CPC x4.
+    fluid_cases = [
+        ("fluid_1", ("P", "P", "P", "P", "C", "P", "P", "P", "P"), 1),
+        ("fluid_2", ("P", "C", "P", "P", "P", "P", "P", "C", "P"), 2),
+        ("fluid_4", ("C", "P", "C", "P", "P", "P", "C", "P", "C"), 4),
+    ]
+    for name, pattern, count in fluid_cases:
+        planks = [str(100 + cell) for cell, kind in enumerate(pattern) if kind == "P"]
+        buckets = [str(100 + cell) for cell, kind in enumerate(pattern) if kind == "C"]
+        setup([("minecraft:oak_planks", len(planks)), ("minecraft:bucket", len(buckets))])
+        place("minecraft:oak_planks", planks)
+        place("minecraft:bucket", buckets)
+        got = result()
+        print(f"{name}:", json.dumps(got))
+        if not got or got.get("item") != f"functionalstorage:{name}" or got.get("count") != count:
+            failures.append(f"{name}: expected {count} functionalstorage:{name}, got {got}")
+            continue
+        take_result()
+        held = counts()
+        if held.get(f"functionalstorage:{name}", 0) != count:
+            failures.append(
+                f"{name}: inventory holds {held.get(f'functionalstorage:{name}', 0)}, not {count}"
+            )
+        if held.get("minecraft:oak_planks", 0) != 0 or held.get("minecraft:bucket", 0) != 0:
+            failures.append(f"{name}: the ingredients were not consumed")
+
     # The negative case: the same grid with a stick where the chest belongs crafts nothing.
     setup([("minecraft:oak_planks", 8), ("minecraft:stick", 1)])
     place("minecraft:oak_planks", [str(slot) for slot in RING])
@@ -140,7 +474,7 @@ def main():
         for failure in failures:
             print(f"FAIL: {failure}", file=sys.stderr)
         raise SystemExit(1)
-    print(f"all {len(WOODS)} drawer recipes craft, consume their ingredients, and refuse a wrong shape")
+    print(f"all {len(WOODS)} drawer recipes craft, consume their ingredients, and refuse a wrong shape; the copper, gold, diamond, redstone, void, puller, pusher and collector upgrade recipes and both compacting drawers craft and consume theirs")
 
 
 main()

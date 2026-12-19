@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "CDC",
+    "BIB"
+  ],
+  "key": {
+    "B": "minecraft:gold_block",
+    "C": "minecraft:chest",
+    "D": "functionalstorage:copper_upgrade",
+    "I": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "functionalstorage:gold_upgrade",
+    "count": 1
+  }
+}

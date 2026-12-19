@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "IDI",
+    "IBI"
+  ],
+  "key": {
+    "B": "minecraft:redstone",
+    "C": "minecraft:hopper",
+    "D": "#functionalstorage:drawer",
+    "I": "minecraft:stone"
+  },
+  "result": {
+    "id": "functionalstorage:puller_upgrade",
+    "count": 1
+  }
+}

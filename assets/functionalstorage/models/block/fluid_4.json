@@ -1,0 +1,8 @@
+{
+	"parent": "functionalstorage:block/base_x_4",
+	"textures": {
+		"particle": "functionalstorage:block/fluid_side",
+		"front": "functionalstorage:block/fluid_front_4",
+		"side": "functionalstorage:block/fluid_side"
+	}
+}

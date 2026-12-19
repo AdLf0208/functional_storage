@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PPP",
+    "CPC"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "C": "minecraft:bucket"
+  },
+  "result": {
+    "id": "functionalstorage:fluid_4",
+    "count": 4
+  }
+}
