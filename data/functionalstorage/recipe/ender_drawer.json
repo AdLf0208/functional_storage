@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "LCL",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "L": "#functionalstorage:drawer",
+    "C": "minecraft:ender_chest"
+  },
+  "result": {
+    "id": "functionalstorage:ender_drawer",
+    "count": 1
+  }
+}

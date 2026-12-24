@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "CDC",
+    "IBI"
+  ],
+  "key": {
+    "I": "minecraft:stone",
+    "C": "#functionalstorage:drawer",
+    "D": "minecraft:comparator",
+    "B": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "functionalstorage:armory_cabinet",
+    "count": 1
+  }
+}

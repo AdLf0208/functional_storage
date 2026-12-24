@@ -1,6 +1,6 @@
 id = "functionalstorage"
 name = "Functional Storage"
-version = "0.2.2"
+version = "0.2.30"
 description = """A port of Functional Storage for Horizon: the 1x1 storage drawers (ten wood colours).
 Each drawer stores one item kind in one big slot — 2048 of a 64-stack item, scaled by the item's own
 stack size — with the first item setting the kind. Right-clicking the front inserts the held stack (a
@@ -8,9 +8,37 @@ second click within 300 ms sweeps the whole inventory), sneak-right-click with a
 unlocks it, an empty hand opens the one-slot menu with the true count, a left click on the front takes
 one item (a whole stack while sneaking) and never digs the panel, hoppers fill and drain it, a
 comparator reads its fullness, and a broken drawer keeps its contents in its item and restores them
-on placement. The 1x2/2x2, compacting, fluid, ender and framed drawers, the upgrades, the controller,
-the armory cabinet and the configuration/linking tools are not ported yet, and the stored item is
-drawn at the front without its count."""
+on placement. Thirteen upgrade items are carried: the four storage tiers multiply
+a drawer's capacity (the max-storage tier saturates at the int cap), the
+redstone upgrade makes a drawer emit its selected view's signal to its
+neighbours, the void upgrade discards what no longer fits, the creative
+vending upgrade makes a drawer's views endless, and the puller, pusher and
+collector upgrades move items between a drawer, its neighbour and dropped
+item entities every few ticks (the puller and pusher also move a fluid
+drawer's fluid, 500 mB an operation). The fluid drawers store a fluid in their tanks
+(one, two or four tanks), filled and drained by a bucket, and the dripping and
+water generator upgrades fill them on their own every few ticks (lava and
+water); the void, creative and lock upgrades rule them too: a void tank
+consumes what it cannot hold, a creative one keeps its amount through a bucket
+take, and a locked one keeps each tank to the fluid it held. The storage controller aggregates its linked drawers into one menu,
+its four storage-upgrade slots multiply its linking range, its fluid handler
+aggregates the linked fluid drawers' tanks, and the
+controller extension opens the same aggregation (and the same fluid handler)
+from a second linked block; the
+linking tool links a controller to drawers and extensions. The armory cabinet
+stores one certified gear item per slot in its 8x4 window (the pin's menu cap),
+filtered like upstream. The ender drawer is a drawer whose contents live in a
+store shared by frequency: every drawer of one frequency shows and moves the
+same items, and the linking tool stores a drawer's frequency and applies it to
+another (its menu carries the three utility upgrade slots; a creative upgrade
+keeps the shared amount through takes and a void upgrade consumed by its
+ten-tick pass discards overflow past the limit). The framed drawers (1x1, 1x2, 2x2) take a style from the framed
+recipe - two block items and the drawer make a styled one, its style kept on
+the item and the block entity and reported by the info readout (the style's
+texture swap is not drawn: the composite model loader does not exist at
+26.3). The remaining upgrades (obsidian) and the configuration tool are not
+ported yet. The stored item is drawn at the front with its true count under
+it (an empty drawer draws no count)."""
 authors = ["Buuz135", "Rid", "AdLf0208"]
 # The original is MIT (Buuz135/FunctionalStorage); its text and copyright notice travel inside the
 # package as LICENSE / LICENSE-NOTICE.md.
@@ -27,6 +55,6 @@ side = "both"
 capabilities = ["registries"]
 
 [native]
-game = "26.3"
-horizon = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
-mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"

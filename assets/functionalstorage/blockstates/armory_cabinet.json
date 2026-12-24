@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "functionalstorage:block/armory_cabinet"
+    },
+    "facing=north,open=true": {
+      "model": "functionalstorage:block/armory_cabinet"
+    },
+    "facing=east,open=false": {
+      "model": "functionalstorage:block/armory_cabinet",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "functionalstorage:block/armory_cabinet",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "functionalstorage:block/armory_cabinet",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "functionalstorage:block/armory_cabinet",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "functionalstorage:block/armory_cabinet",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "functionalstorage:block/armory_cabinet",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "PPP",
+    "PCP"
+  ],
+  "key": {
+    "P": "minecraft:acacia_planks",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "functionalstorage:acacia_2",
+    "count": 2
+  }
+}

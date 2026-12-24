@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "CDC",
+    "IBI"
+  ],
+  "key": {
+    "B": "minecraft:quartz_block",
+    "C": "#functionalstorage:drawer",
+    "D": "minecraft:comparator",
+    "I": "minecraft:stone"
+  },
+  "result": {
+    "id": "functionalstorage:storage_controller",
+    "count": 1
+  }
+}

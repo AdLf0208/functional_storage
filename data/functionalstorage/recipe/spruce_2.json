@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "PPP",
+    "PCP"
+  ],
+  "key": {
+    "P": "minecraft:spruce_planks",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "functionalstorage:spruce_2",
+    "count": 2
+  }
+}

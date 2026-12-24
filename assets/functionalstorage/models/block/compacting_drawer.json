@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "functionalstorage:block/compacting_drawer_front",
+    "front": "functionalstorage:block/compacting_drawer_front",
+    "side": "functionalstorage:block/machine_side",
+    "top": "functionalstorage:block/machine_top",
+    "bottom": "functionalstorage:block/machine_bottom"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#front", "cullface": "north" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "south": { "texture": "#side", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "up": { "texture": "#top", "cullface": "up" },
+        "down": { "texture": "#bottom", "cullface": "down" }
+      }
+    }
+  ]
+}

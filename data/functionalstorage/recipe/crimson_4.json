@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PPP",
+    "CPC"
+  ],
+  "key": {
+    "P": "minecraft:crimson_planks",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "functionalstorage:crimson_4",
+    "count": 4
+  }
+}

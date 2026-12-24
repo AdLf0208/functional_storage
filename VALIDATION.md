@@ -1,6 +1,115 @@
 # Validation
 
-> **0.2.2 (SDK package) — current.** Horizon `0a875da91dbb0fdcb7ba8c42c11341aa229af51a` (Nightly
+> **0.2.24 (SDK package) — current.** Pin `7ec3f5b`; the controller's fluid aggregation
+> (upstream `ControllerFluidHandler`). Hosted run `50762255946` (push-triggered on
+> `test/github-actions-functionalstorage` @ `c05aef5`, GitHub-hosted `ubuntu-24.04`; no
+> `gh-slice.sh dispatch`, so no `ROUTE_DECISION` line): ladder **128 passed** with fmt/clippy
+> `EXIT:0` (0 warnings), e2e `PASS` + `EXIT:0` (a water bucket on the controller filled a linked
+> `fluid_1` to `1000/32000 minecraft:water` and returned the empty bucket; an unlinked twin held
+> `1000/32000 minecraft:lava` and never appeared; `controller fluid readout: 0 items in 4 drawers,
+> fluid 1000 mB minecraft:water, range 16`; the extension readout the same; an empty bucket drained
+> it through the controller to `0/32000 empty`, returning a water bucket, with the unlinked twin
+> untouched), inverted SELFTEST `EXIT:1` (generic), and the family counterfactual
+> `SELFTEST=controllerfluid` run 50772086472 `EXIT:1` (`FAIL: controllerfluid SELFTEST: the controller aggregates '... fluid 1000 mB minecraft:water ...' (selftest: must fail)`). Package
+> `functionalstorage.hmod` **309,574 B** sha256
+> `4fb1130750c28575a1ba0689715c69fef878557a28fd7cb86db3598cf86c19de` (both builds identical,
+> check/fits `EXIT:0`). The RED proof is run `50728270910` (123 passed / 5 failed: exactly the new
+> controller-fluid and tank-read tests; e2e skipped by the ladder gate). Coverage rows are in
+> `notes.md` → the 0.2.24 section; the slice report is
+> `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.23 (SDK package) — previous.** Pin `7ec3f5b`; the controller extension and the controller's
+> storage-upgrade range. Hosted run `50499668436` (`ROUTE_DECISION backend=github kind=full
+> runner_label=ubuntu-24.04`; the queue was saturated, the run queued and started): ladder **123
+> passed** with fmt/clippy `EXIT:0` (0 warnings), e2e `PASS` + `EXIT:0` (unlinked extension 0
+> entries; linked `Extension linked to 80 102 0`; extension entries stone 10, dirt 5, readout
+> `15 items in 2 drawers, range 8`; the far drawer refused at `range 8`, a copper upgrade raises
+> the controller to `range 16`, the same drawer then links: `13 items in 3 drawers, range 16`; the
+> controller keeps its copper and `range 16` across a break + re-place), inverted SELFTEST
+> `EXIT:1` (generic), and the family counterfactual `SELFTEST=extension` run `50712804196`
+> `EXIT:1` (`FAIL: extension SELFTEST: the extension aggregates 15 (stone 10, dirt 5 from its
+> controller's links - the check is alive) (selftest: must fail)`). Package
+> `functionalstorage.hmod` **305,856 B** sha256
+> `0f2661dbf7a1ca8c1217a993dc3e9ca77bf85d9fb6aea0e5d34789740372ef37` (both builds identical,
+> check/fits `EXIT:0`). The RED proof is run `50477531376` (118 passed / 5 failed: exactly the new
+> controller-range, within-range and menu-only container/screen tests; e2e skipped by the ladder
+> gate). Coverage rows are in `notes.md` → the 0.2.23 section; the slice report is
+> `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.22 (SDK package) — previous.** Pin `7ec3f5b`; the storage controller and its linking tool.
+> Hosted run `50466377127` (`ROUTE_DECISION backend=groundbox kind=full override=--backend`, a
+> managed GitHub runner; the GitHub-hosted queue was full): ladder **117 passed** with fmt/clippy
+> `EXIT:0`, e2e `PASS` + `EXIT:0` (controller entries `stone 10, dirt 5, aggregate 15`; the
+> right-click take left the mirrored drawer at `5/2048 minecraft:stone` and the controller at
+> `10 items in 2 drawers`; a 3-stone controller insert raised it to `8/2048`; an unlinked controller
+> showed 0 entries; both recipes craft), inverted SELFTEST `EXIT:1` (generic), and the family
+> counterfactual `SELFTEST=controller` run `50468452902` `EXIT:1` (`FAIL: controller SELFTEST: the
+> controller aggregates 15 (10 stone + 5 dirt - the check is alive) (selftest: must fail)`).
+> Package `functionalstorage.hmod` **297,724 B** sha256
+> `49a531a35d4d6eb8a3789948deb62a9f37c256693c7a12edc0870fdc9a6b3bfd` (both builds identical,
+> check/fits `EXIT:0`). The RED proof is run `50450546938` (107 passed / 4 failed: exactly the new
+> controller tests; e2e skipped by the ladder gate). Coverage rows are in `notes.md` → the 0.2.22
+> section; the slice report is `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.21 (SDK package) — previous.** Pin `7ec3f5b`; every drawer container is kept on break.
+> Hosted run `50440982479` (`ROUTE_DECISION backend=github kind=full runner_label=ubuntu-24.04`):
+> ladder **107 passed** with fmt/clippy `EXIT:0`, e2e `PASS` + `EXIT:0` (2x2 break restored exactly
+> `10/512 stone, 5/512 dirt, 2/512 cobblestone, 7/512 oak_planks` with 0 spilled; 1x1 break
+> `restored: 172 (was 172)`; upgraded `oak_1` `64/16384 minecraft:stone` before and after with the
+> copper upgrade in menu slot 301 and 0 scattered; no-upgrade control `64/2048`; compacting
+> `81/41472 … , 9/4608 …, 1/512 …` before and after with the copper in menu slot 303), inverted
+> SELFTEST `EXIT:1` (generic), and the family counterfactual `SELFTEST=itemupgrade` run `50445608527`
+> `EXIT:1`. Package `functionalstorage.hmod` **279,054 B** sha256
+> `01d4172e3951db4dc8cccccf29a74ece09f84acc82553ee620d7089ac4ccd2fb` (both builds identical,
+> check/fits `EXIT:0`). The RED proof is run `50438189912` (106 passed / 1 failed: exactly the new
+> test; e2e skipped by the ladder gate). Coverage rows are in `notes.md` → the 0.2.21 section; the
+> slice report is `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.18 (SDK package) — previous.** Pin `7ec3f5b`; the multi-tank fluid drawers (`fluid_2`,
+> `fluid_4`). Hosted run `50288391585` (`ROUTE_DECISION backend=github kind=full`): ladder
+> **102 passed** with fmt/clippy `EXIT:0`, e2e `PASS` + `EXIT:0` (1x2: `0/16000 empty,
+> 0/16000 empty` → `1000/16000 minecraft:water, 0/16000 empty` with the bucket returned →
+> water generator `16000/16000 minecraft:water, 16000/16000 minecraft:water`; no-upgrade control
+> stays `0/16000 empty, 0/16000 empty`; 2x2 reads `0/8000 empty` ×4), inverted SELFTEST `EXIT:1`
+> (the generic inversion), and the family counterfactual `SELFTEST=fluid2` run `50291983855`
+> `EXIT:1`. Package `functionalstorage.hmod` **273,386 B** sha256
+> `38afff7b2768e34a8b618a7743b6b2b7e7e1ff91efbf3fa9d718de1b774f51b8` (both builds identical,
+> check/fits `EXIT:0`). The RED proof is run `50272153421` (100 passed / 2 failed: exactly the
+> new tests; e2e skipped by the ladder gate). Coverage rows and the carried-subset boundary are
+> in `notes.md` → the 0.2.18 section; the slice report is
+> `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.17 (SDK package) — previous.** Pin `7ec3f5b`; the dripping and water generator upgrades.
+> Hosted run `50239358826` (`ROUTE_DECISION backend=github kind=full`): ladder **100 passed** with
+> fmt/clippy `EXIT:0` (0 warnings), e2e `PASS` + `EXIT:0` (water generator: tank
+> `32000/32000 minecraft:water` with no bucket; dripping: `40/32000 minecraft:lava`; no-upgrade
+> control `0/32000 empty`; an item drawer with the same upgrade grows no tank), inverted SELFTEST
+> `EXIT:1` (the generic inversion), and the family counterfactual `SELFTEST=fluidgen` run
+> `50242422982` `EXIT:1`. Package `functionalstorage.hmod` **268,138 B** sha256
+> `099136103454d34d79e8a498ac20f297a4065c0a92a91d8db4dfab9246c103b1` (both builds identical,
+> check/fits `EXIT:0`, from the final README-parity run `50245382402`). The RED proofs are run
+> `50193748756` (98 passed / 2 failed: exactly the two fill tests) and the in-game failure of
+> `50165619850` (`0/32000 empty` from the tick-side tank write). Coverage rows and the
+> carried-subset boundary are in `notes.md` → the 0.2.17 section; the slice report is
+> `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.16 (SDK package) — previous.** Pin `7ec3f5b`; the fluid-drawer slice. Hosted run
+> `50108293816` (`ROUTE_DECISION backend=github kind=full`): ladder **95 passed** with fmt/clippy
+> `EXIT:0`, e2e `PASS` + `EXIT:0` (tank `0/32000 empty` → `1000/32000 minecraft:water` with the
+> bucket returned → `0/32000` after the withdrawal; the item-drawer control shows no mB), inverted
+> SELFTEST `EXIT:1` (the generic inversion), and the family counterfactual `SELFTEST=fluid` run
+> `50112778642` `EXIT:1`. Package `functionalstorage.hmod` **255,310 B** sha256
+> `d7b0b0466a9dc02e40e2536df70fa5d77a6bb65a1987e2c5f2582ba2b8187b97` (both builds identical,
+> check/fits `EXIT:0`). The RED proof is run `50097270283` (89 passed / 6 failed: exactly the new
+> tests). Coverage rows and the carried-subset boundary are in `notes.md` → the 0.2.16 section; the
+> slice report is `var/migration/slice-functionalstorage-topup.md`.
+
+> **0.2.15 (SDK package) — previous.** Pin `7ec3f5b`; the slice's evidence (hosted ladder, e2e PASS +
+> inverted SELFTEST `EXIT:1`, the package digest, the coverage rows) is in `notes.md` → the newest
+> slice section. The 0.2.13 record is in the section above it; the 0.2.2 record below is kept as
+> history.
+
+> **0.2.2 (SDK package) — historical.** Horizon `0a875da91dbb0fdcb7ba8c42c11341aa229af51a` (Nightly
 > 2026-11-20) + mixins `e59da9094f0c2fdda6c627fe9eff22dec6a906f0`, 26.3, launcher 0.2.92.
 > `cargo test` **34 passed** (20 runtime, 14 support) after a red run of **30 passed / 5 failed**;
 > clippy 0 warnings; `cargo fmt --check` clean; two `cargo horizon-mod build` runs **byte-identical** —

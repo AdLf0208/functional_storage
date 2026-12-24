@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "IDI",
+    "IRI"
+  ],
+  "key": {
+    "B": "minecraft:pointed_dripstone",
+    "D": "minecraft:cauldron",
+    "I": "minecraft:stone",
+    "R": "minecraft:lava_bucket"
+  },
+  "result": {
+    "id": "functionalstorage:dripping_upgrade",
+    "count": 1
+  }
+}

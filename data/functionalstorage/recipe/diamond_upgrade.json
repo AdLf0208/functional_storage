@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "CDC",
+    "IBI"
+  ],
+  "key": {
+    "B": "minecraft:diamond_block",
+    "C": "minecraft:chest",
+    "D": "functionalstorage:gold_upgrade",
+    "I": "minecraft:diamond"
+  },
+  "result": {
+    "id": "functionalstorage:diamond_upgrade",
+    "count": 1
+  }
+}

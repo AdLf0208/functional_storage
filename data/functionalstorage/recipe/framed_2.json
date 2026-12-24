@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "PPP",
+    "PCP"
+  ],
+  "key": {
+    "P": "minecraft:iron_nugget",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "functionalstorage:framed_2",
+    "count": 2
+  }
+}

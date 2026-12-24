@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPG",
+    "PDG",
+    "PEP"
+  ],
+  "key": {
+    "D": "#functionalstorage:drawer",
+    "E": "minecraft:diamond",
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "functionalstorage:linking_tool",
+    "count": 1
+  }
+}
