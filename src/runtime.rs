@@ -173,6 +173,46 @@ pub fn void_consumed(already_void: bool, held: u32) -> u32 {
     if already_void || held == 0 { 0 } else { 1 }
 }
 
+/// A utility upgrade installed in an ender drawer's three utility slots.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnderUtility {
+    /// The shared handler is not void yet: the ten-tick pass consumes one.
+    VoidConsume,
+    /// Pulls from the neighbour's item container into the shared handler.
+    Puller,
+    /// Pushes from the shared handler into the neighbour's item container.
+    Pusher,
+    /// Picks dropped item entities up into the shared handler.
+    Collector,
+}
+
+/// Which of the ender drawer's two utility passes are due on a tick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct EnderUtilityPass {
+    /// The ten-tick consume-one-void-upgrade pass (`EnderDrawerTile.serverTick`).
+    pub void_consume: bool,
+    /// The four-tick `FUNCTIONAL_BEHAVIOR` pass (`ControllableDrawerTile.serverTick`).
+    pub behaviour_move: bool,
+}
+
+/// The two utility passes upstream runs on an ender drawer at `tick`.
+///
+/// `EnderDrawerTile.serverTick` calls `super.serverTick` (the four-tick
+/// `FUNCTIONAL_BEHAVIOR` pass of `ControllableDrawerTile`) and then its own
+/// ten-tick void-consume pass. Both act on the same shared handler.
+pub fn ender_utility_pass(tick: u64, installed: &[EnderUtility]) -> EnderUtilityPass {
+    EnderUtilityPass {
+        void_consume: ender_upgrade_due(tick) && installed.contains(&EnderUtility::VoidConsume),
+        behaviour_move: upgrade_due(tick)
+            && installed.iter().any(|utility| {
+                matches!(
+                    utility,
+                    EnderUtility::Puller | EnderUtility::Pusher | EnderUtility::Collector
+                )
+            }),
+    }
+}
+
 /// The frequency a fresh ender drawer starts with. Upstream draws a random UUID
 /// in the tile's constructor; a key derived from the drawer's position is unique
 /// per drawer without a random source in the pure engine, and stable across a
@@ -3218,6 +3258,60 @@ mod tests {
         assert_eq!(void_consumed(false, 64), 1, "one per pass, not the stack");
         assert_eq!(void_consumed(true, 64), 0, "a void handler consumes none");
         assert_eq!(void_consumed(false, 0), 0);
+    }
+
+    #[test]
+    fn the_ender_drawer_runs_its_behaviour_upgrades_every_four_ticks() {
+        // Upstream `EnderDrawerTile.serverTick` calls `super.serverTick`, which
+        // runs `ControllableDrawerTile`'s FUNCTIONAL_BEHAVIORs every UPGRADE_TICK
+        // (4) ticks, on the shared EnderInventoryHandler.
+        let puller = [EnderUtility::Puller];
+        assert_eq!(ender_utility_pass(1, &puller), EnderUtilityPass::default());
+        assert_eq!(
+            ender_utility_pass(4, &puller),
+            EnderUtilityPass {
+                behaviour_move: true,
+                ..EnderUtilityPass::default()
+            }
+        );
+        assert_eq!(
+            ender_utility_pass(8, &[EnderUtility::Pusher, EnderUtility::Collector]),
+            EnderUtilityPass {
+                behaviour_move: true,
+                ..EnderUtilityPass::default()
+            }
+        );
+        assert_eq!(
+            ender_utility_pass(8, &[EnderUtility::VoidConsume]),
+            EnderUtilityPass::default(),
+            "a void upgrade alone moves nothing"
+        );
+    }
+
+    #[test]
+    fn the_enders_void_and_behaviour_passes_have_distinct_cadences() {
+        let both = [EnderUtility::VoidConsume, EnderUtility::Puller];
+        assert_eq!(
+            ender_utility_pass(10, &both),
+            EnderUtilityPass {
+                void_consume: true,
+                behaviour_move: false
+            },
+            "tick 10 is the ten-tick consume pass only"
+        );
+        assert_eq!(
+            ender_utility_pass(20, &both),
+            EnderUtilityPass {
+                void_consume: true,
+                behaviour_move: true
+            },
+            "tick 20 is both passes"
+        );
+        assert_eq!(
+            ender_utility_pass(20, &[]),
+            EnderUtilityPass::default(),
+            "no installed utility means no pass"
+        );
     }
 
     #[test]

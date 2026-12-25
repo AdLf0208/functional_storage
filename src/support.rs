@@ -40,11 +40,12 @@ use mod_api::{
 
 use crate::runtime::{
     COLLECTOR_ITEMS, CONTROLLER_ENTRIES, ControllerEntry, ControllerFluidEntry, Drawer,
-    FluidDrawer, FluidRules, FluidSlot, LinkedDrawer, MOVE_FLUID_PER_OP, MOVE_ITEMS_PER_OP, Tier,
-    UPGRADE_SLOTS, UpgradeKind, capacity, chain_from_edges, controller_entries,
-    controller_fluid_entries, controller_fluid_text, controller_total, drain_target, drawer_shape,
-    ender_upgrade_due, fill_order, generate_due, generated_fluid, is_compacting, is_drawer2,
-    pull_fluid_targets, push_fluid_sources, take_deltas, upgrade_due, upgrade_kind, void_consumed,
+    EnderUtility, FluidDrawer, FluidRules, FluidSlot, LinkedDrawer, MOVE_FLUID_PER_OP,
+    MOVE_ITEMS_PER_OP, Tier, UPGRADE_SLOTS, UpgradeKind, capacity, chain_from_edges,
+    controller_entries, controller_fluid_entries, controller_fluid_text, controller_total,
+    drain_target, drawer_shape, ender_utility_pass, fill_order, generate_due, generated_fluid,
+    is_compacting, is_drawer2, pull_fluid_targets, push_fluid_sources, take_deltas, upgrade_due,
+    upgrade_kind, void_consumed,
 };
 
 /// The menu type the carried content declares (`data/functionalstorage/horizon/menu/drawer.json`).
@@ -2160,7 +2161,9 @@ fn tick(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
 /// shared drawer it mirrors (using the view this block last rendered as the
 /// baseline), let its utility upgrade slots rule the shared handler, write the
 /// shared result back to the level store, and leave the block entity its render
-/// cache, its view and its menu data. An unchanged drawer answers `Unchanged`.
+/// cache, its view and its menu data. The ten-tick void-consume pass and the
+/// four-tick utility behaviour pass (puller/pusher/collector) act on that same
+/// shared drawer. An unchanged drawer answers `Unchanged`.
 fn tick_ender(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, block_id: &str) {
     let pos = event.pos;
     let Some(level) = level_in_place(&*host) else {
@@ -2173,7 +2176,7 @@ fn tick_ender(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, b
     }
     let mut nbt = event.entity.nbt.clone();
     let _ = ensure_frequency(host, &mut nbt, pos);
-    let (mut drawer, stacks) = read_ender(host, &nbt);
+    let (mut drawer, mut stacks) = read_ender(host, &nbt);
     // The utility slots rule the shared handler, as upstream reads them in
     // `EnderDrawerTile.serverTick`: a creative upgrade vends (the amount is
     // kept through takes, the limit stays the handler's own), and it sticks in
@@ -2189,7 +2192,24 @@ fn tick_ender(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, b
             .map(|stack| stack.item().id(&*host)),
     );
     drawer.creative_take |= installed.creative;
-    let max_stack = stacks
+    drawer.redstone = installed.redstone.then_some(0);
+    // Upstream's ender tile runs two utility passes on the shared handler: its
+    // own ten-tick void-consume pass and its parent's four-tick behaviour pass.
+    let mut utility = Vec::new();
+    if !drawer.void {
+        utility.push(EnderUtility::VoidConsume);
+    }
+    if installed.puller {
+        utility.push(EnderUtility::Puller);
+    }
+    if installed.pusher {
+        utility.push(EnderUtility::Pusher);
+    }
+    if installed.collector {
+        utility.push(EnderUtility::Collector);
+    }
+    let pass = ender_utility_pass(current_tick(), &utility);
+    let mut max_stack = stacks
         .first()
         .and_then(Option::as_ref)
         .map_or(64, |stack| max_stack_of(&*host, stack));
@@ -2218,7 +2238,7 @@ fn tick_ender(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, b
     // The ten-tick utility pass consumes one void upgrade into the shared
     // handler (upstream `EnderDrawerTile.serverTick`): the slot shrinks by one
     // and the shared handler is void from then on.
-    if !drawer.void && ender_upgrade_due(current_tick()) {
+    if pass.void_consume {
         let void_slot = (1..total).find(|&slot| {
             event.entity.items[slot].as_ref().is_some_and(|stack| {
                 upgrade_kind(&stack.item().id(&*host)) == Some(UpgradeKind::Void)
@@ -2242,6 +2262,28 @@ fn tick_ender(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, b
                 drawer.void = true;
             }
         }
+    }
+    // `ControllableDrawerTile.serverTick` runs the same utility behaviours on
+    // the ender tile, where `getStorage()` is the shared handler. Work them on
+    // the shared drawer + stacks before writing the store back, as `tick` does
+    // for a plain drawer.
+    if pass.behaviour_move {
+        if installed.puller {
+            pull_items(host, level, pos, &mut drawer, &mut stacks);
+        }
+        if installed.pusher {
+            push_items(host, level, pos, &mut drawer, &stacks, max_stack);
+        }
+        if installed.collector {
+            collect_items(host, level, pos, &mut drawer, &mut stacks);
+        }
+        if drawer.item(0).is_none() {
+            stacks[0] = None;
+        }
+        max_stack = stacks
+            .first()
+            .and_then(Option::as_ref)
+            .map_or(64, |stack| max_stack_of(&*host, stack));
     }
     let view = write_ender(host, &mut nbt, &drawer, &stacks);
     event.entity.nbt = nbt;
