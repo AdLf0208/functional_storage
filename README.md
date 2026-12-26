@@ -119,8 +119,10 @@ safety). The lock is shared by frequency, and the drawer menu carries upstream's
 upgrade slots: a creative upgrade installed there keeps the shared amount through takes (its
 limit stays the handler's 8,192 - upstream's ender handler is never creative), a void upgrade
 consumed by its ten-tick utility pass makes the shared store discard overflow past the limit, and
-the upgrade stacks ride the break drop. `/functionalstorage info` prints the shared amount from
-any drawer of the frequency.
+the puller, pusher, collector and redstone upgrades rule the shared handler on the four-tick
+behaviour pass (as upstream's `ControllableDrawerTile.serverTick` does). The upgrade stacks ride
+the break drop. `/functionalstorage info` prints the shared amount from any drawer of the
+frequency.
 
 ## The framed drawers
 

@@ -1,6 +1,6 @@
 id = "functionalstorage"
 name = "Functional Storage"
-version = "0.2.30"
+version = "0.2.31"
 description = """A port of Functional Storage for Horizon: the 1x1 storage drawers (ten wood colours).
 Each drawer stores one item kind in one big slot — 2048 of a 64-stack item, scaled by the item's own
 stack size — with the first item setting the kind. Right-clicking the front inserts the held stack (a
@@ -31,8 +31,10 @@ filtered like upstream. The ender drawer is a drawer whose contents live in a
 store shared by frequency: every drawer of one frequency shows and moves the
 same items, and the linking tool stores a drawer's frequency and applies it to
 another (its menu carries the three utility upgrade slots; a creative upgrade
-keeps the shared amount through takes and a void upgrade consumed by its
-ten-tick pass discards overflow past the limit). The framed drawers (1x1, 1x2, 2x2) take a style from the framed
+keeps the shared amount through takes, a void upgrade consumed by its
+ten-tick pass discards overflow past the limit, and the puller, pusher,
+collector and redstone upgrades rule the shared handler on the four-tick
+behaviour pass). The framed drawers (1x1, 1x2, 2x2) take a style from the framed
 recipe - two block items and the drawer make a styled one, its style kept on
 the item and the block entity and reported by the info readout (the style's
 texture swap is not drawn: the composite model loader does not exist at

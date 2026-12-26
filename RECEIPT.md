@@ -1,11 +1,11 @@
-# Package receipt — functionalstorage 0.2.30
+# Package receipt — functionalstorage 0.2.31
 
 | field | value |
 |---|---|
-| version | `0.2.30` |
+| version | `0.2.31` |
 | file | `functionalstorage.hmod` |
-| bytes | 358,235 |
-| sha256 | `e81bcb36789fe89e51a6b2aa8d553f9a37d1b8140bef5dc9deea8720bf26342a` |
+| bytes | 359,493 |
+| sha256 | `31fe92912c099771f7d90d2b30aabef728a89edacfb0a690b715e3493c91c7db` |
 | source | this tag — the tree here is the source that produced the archive |
 | game | 26.3 |
 | horizon | `ee172b7b26ebc080a62d0914363e5e3c4de68c84` |

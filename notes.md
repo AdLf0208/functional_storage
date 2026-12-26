@@ -4781,3 +4781,138 @@ CI: backend=github (ROUTE_DECISION backend=github kind=full runner_label=ubuntu-
   reads `0/8192 empty`; if the pin re-gate shows the upstream ender handler ignores the
   behaviour upgrade, close the row `blocked(ender-handler-ignores-behaviour-upgrades)` with the
   upstream cite instead. SELFTEST inversion on the pulled count must fail `EXIT:1`.
+
+## Ender utility behaviour-upgrade slice — 0.2.31 at pin `ee172b7` (2026-12-25)
+
+Skills: superpowers/using-superpowers,writing-plans,test-driven-development,systematic-debugging,verification-before-completion; BeautifulRust/rust-best-practices
+
+### Gate (quoted)
+
+- Previous section's `### Next slice` (verbatim): "Family: the ender drawer's storage/move/redstone
+  upgrade parity check (upstream's ender handler has multiplier 1 and the tile runs only
+  `FUNCTIONAL_BEHAVIOR`s), or the remaining obsidian upgrade and configuration tool families
+  listed in the coverage table as `not ported`." Its gap line: "storage / move / redstone upgrades
+  on the ender | not ported" and "cross-dimension sharing | not ported". Its assertion: "install a
+  puller upgrade in an ender drawer's menu slot 301 with a chest beside it holding 4 stone, wait
+  20 ticks, and assert the parsed `/functionalstorage info` readout of the drawer rises
+  `0/8192 empty` -> `4/8192 minecraft:stone` while a no-upgrade twin reads `0/8192 empty`".
+- Licence/dispatch: licence-gate `functionalstorage: MIT  status=ported -> dispatchable` exit 0;
+  dispatch-gate `functionalstorage: registry -> OURS on main (status=ported): publish an Update,
+  never an Add` exit 0; precheck exit 3 (`already ported - not a new dispatch`, continuation).
+- Registry `main` head **0.2.30** (sha256 `e81bcb36...`, owners `["AdLf0208"]`); no open
+  `submit/functionalstorage-*` PR; **0.2.31 verified unused** before the bump.
+- Pin: Horizon `ee172b7b26ebc080a62d0914363e5e3c4de68c84` + mixins
+  `4b21053b491513f3991272cca1898e39889de06c`, launcher 0.2.123, game 26.4.1. Manifest and
+  `Cargo.toml` bumped to **0.2.31**.
+- Upstream re-derived (`ports/_shared/upstream/functionalstorage`, commit `11edb40`, behaviour
+  only): `EnderDrawerTile.serverTick` calls `super.serverTick` (`ControllableDrawerTile`), whose
+  `FUNCTIONAL_BEHAVIOR` pass runs every `UPGRADE_TICK` = 4 ticks on the shared
+  `EnderInventoryHandler`; the tile's own ten-tick void-consume pass is separate. The ender
+  handler's limit stays 8,192 (multiplier 1).
+
+### What landed
+
+- Runtime: `EnderUtility` (`VoidConsume`, `Puller`, `Pusher`, `Collector`), `EnderUtilityPass`
+  (`void_consume`, `behaviour_move`) and `ender_utility_pass(tick, installed)`; the void pass
+  stays on the ten-tick cadence, the puller/pusher/collector pass runs on the four-tick
+  `upgrade_due` cadence. 2 new unit tests (`the_ender_drawer_runs_its_behaviour_upgrades_every_four_ticks`,
+  `the_enders_void_and_behaviour_passes_have_distinct_cadences`); test count 148 -> 150.
+- Support: `tick_ender` now takes `mut stacks`, sets `drawer.redstone = installed.redstone.then_some(0)`
+  and, when `pass.behaviour_move`, runs `pull_items` / `push_items` / `collect_items` against the
+  shared drawer and stacks before `write_ender` persists the store; the void consume is gated by
+  `pass.void_consume` instead of re-checking the ten-tick predicate.
+- Harness: `tools/e2e.sh` gains the `enderutility` phase (pad at `X + 190`, clear of the other
+  ender pads): places a puller ender drawer and a no-upgrade twin, each with a north chest holding
+  4 stone, installs `functionalstorage:puller_upgrade` in menu slot 301, waits 20 ticks, asserts
+  the puller drawer reads `4/8192 minecraft:stone` with the chest empty while the twin reads
+  `0/8192 empty` with 4 stone still in its chest; captures `front-ender-puller.png`;
+  `SELFTEST=enderutility` inverts the pulled count. The harness also now honours `CLONE`/`PORT`
+  env overrides for the hosted runner.
+- `horizon-mod.toml` description + `README.md`: the puller, pusher, collector and redstone
+  upgrades rule the ender shared handler on the four-tick behaviour pass.
+
+### TDD red proof (hosted)
+
+- **51706674019**: ladder green at 150 tests (both new unit tests present); e2e red only in the
+  new phase at `FAIL: cannot aim at the ender puller front` (the harness needed to step back to
+  the drawer's south face after `item_count`), `EXIT:1`. No dedicated unit-stub red probe was
+  recorded for this resumed slice; the new tests are counted in the hosted 150-test run.
+
+### Hosted proof (Tier G primary)
+
+`ROUTE_DECISION backend=github kind=full runner_label=ubuntu-24.04` (availability-aware routing;
+GitHub was the eligible provider at every dispatch). Branch `test/github-actions-functionalstorage`
+at `9d1d24f21a1c5ab2910882ac20c739382ac3ed39` (repo `AdLf0208/functional_storage`).
+
+- Green run **51710332475** @ `9d1d24f2`, conclusion `success`, mirrored to
+  `ports/_shared/evidence/github-actions-probes/functionalstorage/run-51710332475/`.
+  - unit: `running 150 tests` / `test result: ok. 150 passed; 0 failed` `EXIT:0`; fmt `EXIT:0`;
+    clippy `-D warnings` `EXIT:0`, 0 warnings.
+  - enderutility phase (quoted): `ender utility drawers before: puller
+    'functionalstorage:ender_drawer: 0/8192 empty', twin 'functionalstorage:ender_drawer: 0/8192
+    empty'`; `ender puller upgrade in menu slot 301: functionalstorage:puller_upgrade`; `ender
+    utility drawers after 20 ticks: puller 'functionalstorage:ender_drawer: 4/8192
+    minecraft:stone' (chest 0), twin 'functionalstorage:ender_drawer: 0/8192 empty' (chest 4)`;
+    `ender puller screenshot: 378423 bytes sha256 ec2fde8c...1123`.
+  - default e2e: `PASS: the drawer stores 100+, ... and a break keeps its contents` + `EXIT:0`;
+    `SHOT_GATE=PASS run=51710332475 mod=functionalstorage frames=21`.
+  - inverted `SELFTEST=1` (in workflow): `FAIL: move SELFTEST: functionalstorage:oak_1:
+    64/2048 minecraft:stone with 0 stone left in the chest (the puller moved it - the check is
+    alive) (selftest, must fail)` + `EXIT:1`.
+- Family inversion **51760155525** (`gh workflow run test-pipeline.yml -f selftest_name=enderutility
+  -f runner_label=ubuntu-24.04`, same head `9d1d24f2`): conclusion `success`, mirrored to
+  `ports/_shared/evidence/github-actions-probes/functionalstorage/run-51760155525/`; its default
+  leg PASSed (`EXIT:0`, 150 tests, 21 frames, `SHOT_GATE=PASS`) and the inverted leg reads
+  `FAIL: enderutility SELFTEST: the puller ender drawer reads 'functionalstorage:ender_drawer:
+  4/8192 minecraft:stone' with 0 stone left in the chest (the utility behaviour moved 4 stone -
+  the check is alive) (selftest: must fail)` + `EXIT:1`.
+
+### Package duty (bumped)
+
+The hosted workflow built the package twice: **byte-identical**
+(`BUILD1_SHA256 == BUILD2_SHA256 == 31fe92912c099771f7d90d2b30aabef728a89edacfb0a690b715e3493c91c7db`,
+`BUILD_CMP=identical`), and `gh-slice.sh mirror` deployed the `hmod-package` artifact after sha/size
+verification: `functionalstorage.hmod` **359,493 B**, sha256
+`31fe92912c099771f7d90d2b30aabef728a89edacfb0a690b715e3493c91c7db`, version-inside `0.2.31`, 428
+entries, no packed `Cargo.lock`; `cargo horizon-mod check` `CHECK_EXIT=0`; `cargo horizon-mod
+fits --build ee172b7` -> `FITS_EXIT=0`. `RECEIPT.md` carries the same digest.
+
+### Coverage rows (ender utility behaviour upgrades)
+
+| Family | Status | Evidence |
+|---|---|---|
+| ender puller upgrade on the shared store | tested | hosted 51710332475: menu slot 301 holds the puller; 4 stone moves from the north chest, drawer reads `4/8192 minecraft:stone`, chest 0; no-upgrade twin stays `0/8192 empty` with chest 4; family inversion 51760155525 `EXIT:1` |
+| ender four-tick behaviour pass / ten-tick void cadence | tested (unit) | `the_ender_drawer_runs_its_behaviour_upgrades_every_four_ticks`, `the_enders_void_and_behaviour_passes_have_distinct_cadences` (150 tests) |
+| ender pusher / collector / redstone | carried, not individually asserted | `tick_ender` wires `push_items`, `collect_items` and `drawer.redstone = installed.redstone.then_some(0)` on the same four-tick pass; no in-game assertion for these three in this slice |
+| ender void upgrade | tested (regression) | 0.2.30 run 51631906413; this run's `front-ender-void` still reads `8192/8192 minecraft:stone` |
+| storage / move multiplier upgrades on the ender | not ported | upstream's ender handler has multiplier 1 and the tile runs only `FUNCTIONAL_BEHAVIOR`s |
+| cross-dimension sharing | not ported | the store is per level (upstream's is Overworld-global) |
+
+### Upstream defects fixed
+
+None in the mod. The four-tick `FUNCTIONAL_BEHAVIOR` pass on the ender tile is upstream's own
+`ControllableDrawerTile.serverTick` inheritance; the ender handler's fixed 8,192 limit and
+multiplier 1 are preserved.
+
+Visual: screenshots read-open 42 frame(s) across runs 51710332475 and 51760155525 (21 each), sha256 ccff8a72, 6538937d, 6ebc1430, 71fbb056, 7f7e23b1, d77890a6, b23fdfa9, 7777c577, 8b5860bb, 097ccff3, 88fa6ef9, 62861852, ec2fde8c, 42c4e43f, 1ba32a6e, f2a82687, a9447400, 7289fb66, 69307be9, 6d6fcf60, 5afc1daf (green run; rest in its shots-manifest.txt) and c7b71a93, 87968dbf, 4c77d6ae, 932f7b53, 4befc198, ee4298b5, 3a67081f, f5308f3b, ec3be019, 56316bc5, 5f64b0c7, 46cd5b0f, 71303a0d, 15d716a4, 24f88dec, d4962407, bd1b4456, 68c25120, 1e327491, b73823b7, a47e1d80 (inversion run; rest in its shots-manifest.txt), verdict recorded (every legible frame agrees with its parsed readout: front-ender-puller draws "4" against 4/8192 minecraft:stone with the twin 0/8192 empty; front-ender and front-ender-reloaded draw "16" against 16/8192 stone; front-ender-void draws "8192" against 8192/8192 stone; "68" vs 68/131072; "10 4" vs 10/1024 + 4/1024; "10 5 2" vs 10/512 + 5/512 + 2/512 + 0/512; the empty and emptied fronts draw nothing; the framed front draws "64" with its style; the armory menu shows the 8x4 grid with the chestplate; the controller and extension menus read their item and fluid aggregates; the compacting, simple-compacting, fluid, fluidmove, upgrade and void fronts draw no legible tier digits or fluid layer - the documented render gaps, no contradiction; per-frame verdicts in shots-<runid>/visual-verdict.txt), PNGs deleted
+
+CI: backend=github (ROUTE_DECISION backend=github kind=full runner_label=ubuntu-24.04 run=51710332475); single backend: no other backend tried
+
+### Next slice
+
+- Family: the ender pusher/collector/redstone utility parity assertions (the three carried on the
+  same four-tick pass but not individually exercised in 0.2.31), or the remaining obsidian
+  upgrade / configuration tool families listed as `not ported`.
+- Exact gap line: the coverage row above "ender pusher / collector / redstone | carried, not
+  individually asserted" and the 0.2.30 row "cross-dimension sharing | not ported".
+- Why it fits the tier: content · machines; the utility slots, shared store and four-tick pass
+  already exist - the slice adds the three in-game assertions (or closes the remaining carried
+  families) without new API.
+- In-game assertion: place an ender drawer with 4 stone in its shared store and an empty north
+  chest, install `functionalstorage:pusher_upgrade` in menu slot 301, wait 20 ticks, and assert
+  the parsed `/functionalstorage info` readout falls to `0/8192 empty` while the chest reads 4
+  stone and a no-upgrade twin keeps its 4/8192; drop a stone item entity on the north block of a
+  second ender drawer with `collector_upgrade` and assert its readout rises to `1/8192
+  minecraft:stone`; place a redstone lamp beside a third with `redstone_upgrade` and assert the
+  lamp lights while the shared store is non-empty; `SELFTEST=enderutil` inversion on the pushed
+  count must fail `EXIT:1`.

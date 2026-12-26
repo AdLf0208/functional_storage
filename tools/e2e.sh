@@ -3874,6 +3874,67 @@ if [ "$NEGATIVE" = 0 ] || [ "$NEGATIVE" = framed ]; then
     [ "$framed_after" = "$framed_before" ] || fail "the re-placed framed drawer reads '$framed_after', expected '$framed_before'"
 fi
 
+# ---------------------------------------------------------------------------
+# The ender drawer's utility behaviour upgrades: `ControllableDrawerTile.serverTick`
+# runs `FUNCTIONAL_BEHAVIOR` on every utility slot of the ender drawer too, and
+# `MoveItemsBehavior` acts on `EnderDrawerTile.getStorage()` (the shared handler).
+# A puller in menu slot 301 pulls from the chest on the drawer's north side into
+# the shared store, while a no-upgrade twin of the same shape stays empty.
+# ---------------------------------------------------------------------------
+if [ "$NEGATIVE" = 0 ] || [ "$NEGATIVE" = enderutility ]; then
+    say "a puller upgrade on the ender drawer pulls into the shared store"
+    XEUP=$((X + 190)); ZEUP=$Z; YEUP=$Y
+    ctl command "tp @s $((XEUP + 1)).5 $((YEUP + 2)) $((ZEUP + 2)).5" >/dev/null
+    ctl wait 4
+    ctl command "fill $((XEUP - 2)) $((YEUP - 1)) $((ZEUP - 2)) $((XEUP + 5)) $((YEUP - 1)) $((ZEUP + 2)) minecraft:stone" >/dev/null || fail "cannot build the ender utility pad"
+    ctl command "fill $((XEUP - 2)) $YEUP $((ZEUP - 2)) $((XEUP + 5)) $((YEUP + 3)) $((ZEUP + 2)) minecraft:air" >/dev/null
+    ctl setblock "$XEUP" "$YEUP" "$ZEUP" "functionalstorage:ender_drawer[facing=south]" >/dev/null || fail "cannot place the puller ender drawer"
+    ctl setblock $((XEUP + 2)) "$YEUP" "$ZEUP" "functionalstorage:ender_drawer[facing=south]" >/dev/null || fail "cannot place the no-upgrade ender twin"
+    ctl setblock "$XEUP" "$YEUP" $((ZEUP - 1)) minecraft:chest >/dev/null || fail "cannot place the puller ender chest"
+    ctl setblock $((XEUP + 2)) "$YEUP" $((ZEUP - 1)) minecraft:chest >/dev/null || fail "cannot place the control ender chest"
+    ctl command "item replace block $XEUP $YEUP $((ZEUP - 1)) container.0 with minecraft:stone 4" >/dev/null || fail "cannot put 4 stone in the puller ender chest"
+    ctl command "item replace block $((XEUP + 2)) $YEUP $((ZEUP - 1)) container.0 with minecraft:stone 4" >/dev/null || fail "cannot put 4 stone in the control ender chest"
+    ctl wait 6
+    eu_before=$(info "$XEUP" "$YEUP" "$ZEUP")
+    ec_before=$(info $((XEUP + 2)) "$YEUP" "$ZEUP")
+    echo "ender utility drawers before: puller '$eu_before', twin '$ec_before'"
+    [ "$eu_before" = "functionalstorage:ender_drawer: 0/8192 empty" ] || fail "the puller ender drawer reads '$eu_before' before the install"
+    [ "$ec_before" = "functionalstorage:ender_drawer: 0/8192 empty" ] || fail "the no-upgrade ender twin reads '$ec_before' before the install"
+    install_move_upgrade "$XEUP" "$YEUP" "$ZEUP" functionalstorage:puller_upgrade
+    # The upgrade really sits in utility slot 301 of the ender's menu.
+    ctl command "tp @s $((XEUP + 1)).5 $YEUP $((ZEUP + 2)).5" >/dev/null
+    ctl wait 4
+    ctl interact "$XEUP" "$YEUP" "$ZEUP" south >/dev/null || fail "the ender utility menu did not open"
+    ctl wait-for screen container --timeout 10 >/dev/null || fail "no ender utility menu"
+    eu_slot=$(ctl screen | jq -r '[.slots[] | select(.slot==301) | .item] | first // ""')
+    echo "ender puller upgrade in menu slot 301: ${eu_slot:-none}"
+    [ "$eu_slot" = "functionalstorage:puller_upgrade" ] || fail "the ender utility slot reads '${eu_slot:-none}', expected the puller"
+    ctl close >/dev/null 2>&1 || true
+    ctl wait 20
+    eu_line=$(info "$XEUP" "$YEUP" "$ZEUP")
+    ec_line=$(info $((XEUP + 2)) "$YEUP" "$ZEUP")
+    eu_chest=$(item_count "$XEUP" "$YEUP" $((ZEUP - 1)) minecraft:stone)
+    ec_chest=$(item_count $((XEUP + 2)) "$YEUP" $((ZEUP - 1)) minecraft:stone)
+    echo "ender utility drawers after 20 ticks: puller '$eu_line' (chest $eu_chest), twin '$ec_line' (chest $ec_chest)"
+    [ "$eu_line" = "functionalstorage:ender_drawer: 4/8192 minecraft:stone" ] || fail "the puller ender drawer reads '$eu_line', expected 4/8192 minecraft:stone"
+    [ "$eu_chest" = 0 ] || fail "the puller ender chest still holds $eu_chest stone"
+    [ "$ec_line" = "functionalstorage:ender_drawer: 0/8192 empty" ] || fail "the no-upgrade ender twin reads '$ec_line', expected 0/8192 empty"
+    [ "$ec_chest" = 4 ] || fail "the no-upgrade ender chest changed ($ec_chest stone left)"
+    # `item_count` read the chests from their north side: step back in front of
+    # the puller drawer's south face before aiming at it.
+    ctl command "tp @s $((XEUP + 1)).5 $YEUP $((ZEUP + 2)).5" >/dev/null || fail "cannot move to the ender puller front"
+    ctl wait 8
+    ctl look-at block "$XEUP" "$YEUP" "$ZEUP" south >/dev/null || fail "cannot aim at the ender puller front"
+    ctl wait 4
+    ctl screenshot "$SHOT_DIR/front-ender-puller.png" >/dev/null || fail "the ender puller screenshot failed"
+    [ -s "$SHOT_DIR/front-ender-puller.png" ] || fail "the ender puller screenshot is missing or empty"
+    echo "ender puller screenshot: $(stat -c %s "$SHOT_DIR/front-ender-puller.png") bytes sha256 $(sha256sum "$SHOT_DIR/front-ender-puller.png" | cut -d' ' -f1)"
+    if [ "$NEGATIVE" = enderutility ]; then
+        fail "enderutility SELFTEST: the puller ender drawer reads '$eu_line' with $eu_chest stone left in the chest (the utility behaviour moved 4 stone - the check is alive) (selftest: must fail)"
+    fi
+    ctl command "clear @s" >/dev/null
+fi
+
 if [ "$NEGATIVE" = 1 ]; then
     say "NEGATIVE: assert the barrel's 64 limit on the drawer (must fail)"
     [ "$restored" = 0 ] || fail "the drawer stored $restored, not 0 (the check is alive)"
